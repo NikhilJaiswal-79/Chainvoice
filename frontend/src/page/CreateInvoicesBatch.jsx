@@ -58,6 +58,8 @@ import { getMaxInvoicesPerBatch } from "@/utils/batchLimits";
 import { AmountTypeToggle } from "../components/AmountTypeToggle";
 import CountryPicker from "@/components/CountryPicker";
 import {
+  calculateBatchTotalWei,
+  formatInvoiceAmountDisplay,
   getLineAmountDetails,
   getSafeLineAmountDisplay,
   INVOICE_DECIMALS,
@@ -848,9 +850,10 @@ function CreateInvoicesBatch() {
     await createInvoicesRequest();
   };
 
-  const totalBatchAmount = invoiceRows.reduce((sum, row) => {
-    return sum + (parseFloat(row.totalAmountDue) || 0);
-  }, 0);
+  const totalBatchAmount = formatUnits(
+    calculateBatchTotalWei(invoiceRows.map((row) => row.totalAmountDue)),
+    INVOICE_DECIMALS
+  );
 
   const validInvoices = invoiceRows.filter(
     (row) => row.clientAddress && parseFloat(row.totalAmountDue) > 0
@@ -971,7 +974,7 @@ function CreateInvoicesBatch() {
             </div>
             <div>
               <div className="text-xl sm:text-2xl font-bold">
-                {totalBatchAmount.toFixed(4)}
+                {formatInvoiceAmountDisplay(totalBatchAmount)}
               </div>
               <div className="text-gray-300 text-xs sm:text-sm">
                 Total Amount (
@@ -1196,7 +1199,7 @@ function CreateInvoicesBatch() {
                           : "No client"}
                       </div>
                       <div className="font-semibold text-gray-800">
-                        {parseFloat(row.totalAmountDue).toFixed(4)}{" "}
+                        {formatInvoiceAmountDisplay(row.totalAmountDue)}{" "}
                         {useCustomToken
                           ? verifiedToken?.symbol || "TOKEN"
                           : selectedToken?.symbol || "TOKEN"}
@@ -1537,7 +1540,7 @@ function CreateInvoicesBatch() {
                                   Amount
                                 </label>
                                 <div className="bg-gray-100 px-3 py-2 rounded border text-gray-700 font-mono text-sm">
-                                  {item.amount === "" ? "-" : (Number(item.amount) || 0).toFixed(4)}
+                                  {item.amount === "" ? "-" : formatInvoiceAmountDisplay(item.amount) || "0"}
                                 </div>
                               </div>
                               <div className="md:col-span-1 flex justify-center md:justify-center">
@@ -1588,7 +1591,7 @@ function CreateInvoicesBatch() {
                               Total:
                             </span>
                             <span className="font-bold text-base sm:text-lg text-gray-900">
-                              {parseFloat(row.totalAmountDue).toFixed(4)}{" "}
+                              {formatInvoiceAmountDisplay(row.totalAmountDue)}{" "}
                               {useCustomToken
                                 ? verifiedToken?.symbol || "TOKEN"
                                 : selectedToken?.symbol || "TOKEN"}

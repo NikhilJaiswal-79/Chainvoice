@@ -86,3 +86,22 @@ export const getSafeLineAmountDisplay = (item) => {
   const safeAmount = amountWei < 0n ? 0n : amountWei;
   return formatUnits(safeAmount, INVOICE_DECIMALS);
 };
+
+export const formatInvoiceAmountDisplay = (value) => {
+  const normalized = String(value ?? "").trim();
+
+  if (!normalized) return "";
+
+  const formatted = normalized.replace(
+    /(\.\d*?[1-9])0+$|\.0+$/,
+    "$1"
+  );
+
+  return /^-?0(?:\.0*)?$/.test(formatted) ? "0" : formatted;
+};
+
+export const calculateBatchTotalWei = (amounts) =>
+  amounts.reduce((sum, amount) => {
+    const wei = parseNumericInputToWei(amount);
+    return sum + (wei === null || wei < 0n ? 0n : wei);
+  }, 0n);

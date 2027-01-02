@@ -1,4 +1,6 @@
 import {
+  calculateBatchTotalWei,
+  formatInvoiceAmountDisplay,
   getLineAmountDetails,
   getSafeLineAmountDisplay,
   parseNumericInputToWei,
@@ -98,5 +100,52 @@ describe("invoiceCalculations.getSafeLineAmountDisplay", () => {
         tax: "0",
       })
     ).toBe("");
+  });
+});
+
+describe("formatInvoiceAmountDisplay", () => {
+  test("preserves precision beyond four decimal places", () => {
+    expect(formatInvoiceAmountDisplay("1.234567000000000000")).toBe("1.234567");
+    expect(formatInvoiceAmountDisplay("0.000000000000000001")).toBe(
+      "0.000000000000000001"
+    );
+  });
+
+  test("trims trailing fractional zeros and normalizes zero", () => {
+    expect(formatInvoiceAmountDisplay("1.500000000000000000")).toBe("1.5");
+    expect(formatInvoiceAmountDisplay("100.000000000000000000")).toBe("100");
+    expect(formatInvoiceAmountDisplay("-0.000000000000000000")).toBe("0");
+    expect(formatInvoiceAmountDisplay("0")).toBe("0");
+  });
+
+  test("returns an empty string for blank input", () => {
+    expect(formatInvoiceAmountDisplay("")).toBe("");
+    expect(formatInvoiceAmountDisplay("   ")).toBe("");
+    expect(formatInvoiceAmountDisplay(null)).toBe("");
+    expect(formatInvoiceAmountDisplay(undefined)).toBe("");
+  });
+});
+
+describe("calculateBatchTotalWei", () => {
+  test("sums small row totals exactly", () => {
+    expect(
+      calculateBatchTotalWei(["0.000000000000000001", "0.000000000000000001"])
+    ).toBe(2n);
+  });
+
+  test("ignores malformed and negative amounts without throwing", () => {
+    expect(
+      calculateBatchTotalWei([
+        "NaN",
+        " ",
+        "1.0000000000000000001",
+        "-1",
+        null,
+        undefined,
+      ])
+    ).toBe(0n);
+    expect(
+      calculateBatchTotalWei(["1.5", "NaN", "2.25"])
+    ).toBe(3750000000000000000n);
   });
 });
